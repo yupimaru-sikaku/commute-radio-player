@@ -160,6 +160,8 @@
     <div class="script" id="script"><p class="small">開くと読み込みます。</p></div>
   </details>
 
+  <p class="small" id="credit"></p>
+
   <audio id="audio" preload="auto"></audio>
 </main>
 
@@ -191,7 +193,7 @@ const STORE = { token: "cr.token", rate: "cr.rate", pos: (key) => `cr.pos.${key}
 
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
-const state = { slot: null, meta: null, cache: {}, scriptLoadedFor: null, lastSaved: 0 };
+const state = { slot: null, meta: null, cache: {}, scriptLoadedFor: null, lastSaved: 0, creditLoaded: false };
 
 // ---- ブラウザの保存領域(使えないときも動くようにする) ----
 function load(key) {
@@ -287,6 +289,7 @@ async function selectSlot(slot) {
     $("title").textContent = `${SLOT_LABEL[slot]}の通勤ラジオ ${spokenDate(meta.date)}`;
     $("subtitle").textContent = `${Math.round(meta.duration_sec / 60)}分・音声を読み込み中…`;
     if (meta.date !== todayJst()) showWarn(`今日の分はまだです。前回(${spokenDate(meta.date)})の分です。`);
+    loadCredit();
 
     const key = `${meta.date}-${slot}`;
     let url = state.cache[key];
@@ -306,6 +309,18 @@ async function selectSlot(slot) {
     showError(...explain(err));
     if (err.status === 401) openSettings();
   }
+}
+
+// 使っている声のクレジット(音声合成の利用規約に合わせて表示する)
+async function loadCredit() {
+  if (state.creditLoaded) return;
+  try {
+    const voice = await (await fetchRaw("voice.json", "audio")).json();
+    $("credit").textContent = voice.engine === "voicevox"
+      ? `音声: VOICEVOX:${voice.speaker}`
+      : `音声: AivisSpeech(${voice.speaker})`;
+    state.creditLoaded = true;
+  } catch { /* クレジットがなくても再生には困らない */ }
 }
 
 async function downloadAudio(slot, meta) {

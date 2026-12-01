@@ -42,6 +42,7 @@ Safari は、しばらく開かれていないサイトのデータを消すこ�
 |---|---|
 | 音声の情報 | `commute-radio` の `audio` ブランチの `am.json` / `pm.json` |
 | 音声 | 同じく `am.mp3` / `pm.mp3` |
+| 声のクレジット | 同じく `voice.json` |
 | 台本 | `commute-radio` の main ブランチの `latest/am.txt` / `pm.txt` |
 
 - 音声は全部ダウンロードしてから再生します。ダウンロードが終われば、電波の悪い場所でも最後まで聞けます。
