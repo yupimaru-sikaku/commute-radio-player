@@ -94,7 +94,7 @@
   .seek { width: 100%; }
   .times { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .speeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .speeds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
   .speeds button { padding: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; }
   .script p { margin: 0 0 1em; }
@@ -145,13 +145,14 @@
     <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
     <div class="row">
       <button type="button" id="back" disabled>15秒戻る</button>
-      <button type="button" id="forward" disabled>30秒進む</button>
+      <button type="button" id="forward" disabled>15秒進む</button>
     </div>
     <div class="speeds" role="group" aria-label="速度">
       <button type="button" data-rate="1">1.0倍</button>
-      <button type="button" data-rate="1.1">1.1倍</button>
       <button type="button" data-rate="1.25">1.25倍</button>
       <button type="button" data-rate="1.5">1.5倍</button>
+      <button type="button" data-rate="1.75">1.75倍</button>
+      <button type="button" data-rate="2">2.0倍</button>
     </div>
   </section>
 
@@ -398,8 +399,10 @@ function applyRate(rate) {
   save(STORE.rate, String(rate));
   for (const b of document.querySelectorAll(".speeds button")) b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === rate));
 }
+const RATES = [1, 1.25, 1.5, 1.75, 2];
 function currentRate() {
-  return Number(load(STORE.rate)) || 1;
+  const saved = Number(load(STORE.rate));
+  return RATES.includes(saved) ? saved : 1;
 }
 
 // ---- ロック画面とイヤホンの操作 ----
@@ -426,7 +429,7 @@ if ("mediaSession" in navigator) {
     play: () => audio.play(),
     pause: () => audio.pause(),
     seekbackward: () => seekBy(-15),
-    seekforward: () => seekBy(30),
+    seekforward: () => seekBy(15),
     seekto: (d) => { audio.currentTime = d.seekTime; },
   };
   for (const [action, handler] of Object.entries(handlers)) {
@@ -445,7 +448,7 @@ for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("c
 for (const b of document.querySelectorAll(".speeds button")) b.addEventListener("click", () => applyRate(Number(b.dataset.rate)));
 $("play").addEventListener("click", () => (audio.paused ? audio.play() : audio.pause()));
 $("back").addEventListener("click", () => seekBy(-15));
-$("forward").addEventListener("click", () => seekBy(30));
+$("forward").addEventListener("click", () => seekBy(15));
 $("seek").addEventListener("input", () => { audio.currentTime = Number($("seek").value); });
 $("retry").addEventListener("click", () => { const slot = state.slot; state.slot = null; selectSlot(slot); });
 $("script-box").addEventListener("toggle", () => { if ($("script-box").open) loadScript(); });
